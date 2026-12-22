@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Lyric</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #110806;
+      --bg-mid: #1d0e0a;
+      --card-bg: rgba(34, 16, 12, 0.72);
+      --rust-dark: #7a2617;
+      --rust: #b84224;
+      --terracotta: #de703f;
+      --amber: #ee9c5e;
+      --sand-light: #f4e6d6;
+      --sand-muted: #d2ae90;
+      --sand-faint: #9b735a;
+      --border-soft: rgba(238, 156, 94, 0.24);
+      --border-strong: rgba(238, 156, 94, 0.45);
+      --shadow-card: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(238, 156, 94, 0.08);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      color: var(--sand-light);
+      background:
+        radial-gradient(ellipse 90% 65% at 50% 0%, #2c140d 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Atmospheric backdrop layer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle iron-dust haze */
+    .backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(222, 112, 63, 0.22) 0%, rgba(184, 66, 36, 0.08) 26%, transparent 55%),
+        radial-gradient(circle at 18% 82%, rgba(122, 38, 23, 0.28) 0%, transparent 52%);
+    }
+
+    /* Fine regolith grain */
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.065;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    }
+
+    /* Distant planetary sphere */
+    .sphere {
+      position: absolute;
+      top: clamp(-45px, -3vw, -10px);
+      right: clamp(-50px, 2vw, 7%);
+      width: clamp(180px, 28vw, 360px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(238, 156, 94, 0.9) 0%, #c9562e 34%, #6e2214 68%, #1d0c09 94%);
+      box-shadow:
+        -12px 16px 65px rgba(222, 112, 63, 0.22),
+        inset -28px -22px 55px rgba(10, 4, 3, 0.85),
+        inset 12px 12px 32px rgba(244, 210, 174, 0.25);
+      opacity: 0.72;
+    }
+
+    .sphere::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse 38% 12% at 38% 48%, rgba(74, 21, 13, 0.42) 0%, transparent 100%),
+        radial-gradient(ellipse 26% 8% at 54% 28%, rgba(244, 206, 168, 0.16) 0%, transparent 100%),
+        radial-gradient(circle at 26% 64%, rgba(62, 18, 11, 0.4) 0%, transparent 24%);
+    }
+
+    /* Thin tilted orbital ring */
+    .orbit {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(132vw, 1180px);
+      height: clamp(220px, 34vw, 390px);
+      border-radius: 50%;
+      border: 1px solid rgba(238, 156, 94, 0.13);
+      transform: translate(-50%, -50%) rotate(-12deg);
+    }
+
+    .orbit::before {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 11%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 14px rgba(238, 156, 94, 0.85);
+    }
+
+    /* Dusty curved horizon */
+    .horizon {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: clamp(-210px, -22vw, -120px);
+      height: clamp(240px, 32vw, 380px);
+      border-radius: 50% 50% 0 0;
+      background:
+        radial-gradient(ellipse 68% 85% at 50% 0%, rgba(196, 82, 43, 0.34) 0%, rgba(86, 28, 16, 0.65) 38%, rgba(18, 8, 6, 0.96) 76%);
+      border-top: 1px solid rgba(238, 156, 94, 0.32);
+      box-shadow: 0 -22px 75px rgba(212, 92, 48, 0.2);
+    }
+
+    /* Main container */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 680px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(1.25rem, 3vw, 1.9rem);
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      text-align: center;
+    }
+
+    .beacon {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .beacon-line {
+      width: clamp(28px, 6vw, 48px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-strong));
+    }
+
+    .beacon-line.right {
+      background: linear-gradient(90deg, var(--border-strong), transparent);
+    }
+
+    .beacon-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--amber), var(--rust));
+      box-shadow: 0 0 12px rgba(222, 112, 63, 0.65);
+    }
+
+    .title {
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--sand-muted);
+      padding-left: 0.26em;
+    }
+
+    /* Lyric card */
+    .card {
+      position: relative;
+      width: 100%;
+      min-height: clamp(230px, 34vh, 300px);
+      padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 5vw, 3rem);
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: clamp(1.35rem, 3vw, 1.9rem);
+      transition: border-color 0.3s ease;
+    }
+
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--amber);
+      border-style: solid;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .card::before {
+      top: 14px;
+      left: 14px;
+      border-width: 1px 0 0 1px;
+      border-top-left-radius: 8px;
+    }
+
+    .card::after {
+      bottom: 14px;
+      right: 14px;
+      border-width: 0 1px 1px 0;
+      border-bottom-right-radius: 8px;
+    }
+
+    .lyric-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(1.2rem, 2.5vw, 1.6rem);
+    }
+
+    .lyric-wrap.is-animating {
+      animation: fadeRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeRise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .lyric-text {
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 3.2vw, 1.95rem);
+      font-weight: 400;
+      line-height: 1.56;
+      color: var(--sand-light);
+      white-space: pre-line;
+      word-break: break-word;
+      max-width: 34ch;
+      text-wrap: balance;
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      width: 100%;
+    }
+
+    .divider {
+      width: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--terracotta), transparent);
+      margin-bottom: 0.45rem;
+    }
+
+    .song-title {
+      font-size: clamp(0.92rem, 2vw, 1.04rem);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--amber);
+      word-break: break-word;
+    }
+
+    .artist-name {
+      font-size: clamp(0.84rem, 1.8vw, 0.94rem);
+      font-weight: 400;
+      color: var(--sand-muted);
+      letter-spacing: 0.02em;
+      word-break: break-word;
+    }
+
+    /* Loading & error state */
+    .state-note {
+      font-size: 0.95rem;
+      color: var(--sand-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .loader-bar {
+      width: 96px;
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(238, 156, 94, 0.16);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loader-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 -45%;
+      width: 45%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--amber), var(--terracotta), transparent);
+      animation: sweep 1.1s ease-in-out infinite;
+    }
+
+    @keyframes sweep {
+      to {
+        transform: translateX(325%);
+      }
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    button {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      min-height: 46px;
+      padding: 0 1.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease, opacity 0.2s ease;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(255, 224, 194, 0.28);
+      color: #1a0b07;
+      background: linear-gradient(135deg, var(--amber) 0%, var(--terracotta) 62%, #c94e2a 100%);
+      box-shadow: 0 10px 28px rgba(184, 66, 36, 0.34);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(222, 112, 63, 0.44);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      color: var(--sand-light);
+      background: rgba(34, 16, 12, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--amber);
+      background: rgba(68, 30, 20, 0.72);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-secondary.is-copied {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 520px) {
+      body {
+        padding: 1.25rem 1rem 2rem;
+      }
+
+      .card {
+        min-height: 220px;
+        border-radius: 18px;
+        padding: 2rem 1.3rem;
+      }
+
+      .sphere {
+        top: -55px;
+        right: -55px;
+        opacity: 0.58;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lyric-wrap.is-animating,
+      .loader-bar::after {
+        animation: none;
+      }
+
+      button,
+      .card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="grain"></div>
+    <div class="orbit"></div>
+    <div class="sphere"></div>
+    <div class="horizon"></div>
+  </div>
+
+  <main class="stage">
+    <header class="header">
+      <div class="beacon" aria-hidden="true">
+        <span class="beacon-line"></span>
+        <span class="beacon-dot"></span>
+        <span class="beacon-line right"></span>
+      </div>
+      <h1 class="title">Random Lyric</h1>
+    </header>
+
+    <section class="card" aria-live="polite" aria-busy="true" id="lyricCard">
+      <div class="loader-bar" id="loaderBar" aria-label="Loading"></div>
+      <p class="state-note is-hidden" id="errorNote"></p>
+
+      <div class="lyric-wrap is-hidden" id="lyricWrap">
+        <blockquote class="lyric-text" id="lyricText"></blockquote>
+        <div class="meta">
+          <span class="divider" aria-hidden="true"></span>
+          <p class="song-title" id="songTitle"></p>
+          <p class="artist-name" id="artistName"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="generateBtn">Generate</button>
+      <button type="button" class="btn-secondary" id="copyBtn" disabled>Copy</button>
+    </div>
+  </main>
+
+  <script>
+    const HF_BASE = "https://datasets-server.huggingface.co";
+    const DATASET = "theelderemo/genius-lyrics-cleaned";
+    const MAX_RETRIES = 6;
+
+    const lyricCard = document.getElementById("lyricCard");
+    const loaderBar = document.getElementById("loaderBar");
+    const errorNote = document.getElementById("errorNote");
+    const lyricWrap = document.getElementById("lyricWrap");
+    const lyricText = document.getElementById("lyricText");
+    const songTitle = document.getElementById("songTitle");
+    const artistName = document.getElementById("artistName");
+    const generateBtn = document.getElementById("generateBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let datasetMeta = null;
+    let currentCopyText = "";
+    let copyResetTimer = null;
+
+    function findField(row, keywords) {
+      const key = Object.keys(row).find((k) =>
+        keywords.some((kw) => k.toLowerCase().includes(kw))
+      );
+      return key ? row[key] : null;
+    }
+
+    function cleanTextValue(value, fallback) {
+      if (typeof value === "string" && value.trim().length > 0) {
+        return value.trim();
+      }
+      return fallback;
+    }
+
+    function pickRandomSnippet(rawLyrics) {
+      if (typeof rawLyrics !== "string" || !rawLyrics.trim()) return null;
+
+      const rawLines = rawLyrics.replace(/\r\n?/g, "\n").split("\n");
+      const stanzas = [];
+      let current = [];
+
+      const flush = () => {
+        if (current.length > 0) {
+          stanzas.push(current);
+          current = [];
+        }
+      };
+
+      for (const rawLine of rawLines) {
+        let line = rawLine.trim();
+
+        if (!line || /^\[.*\]$/.test(line)) {
+          flush();
+          continue;
+        }
+
+        if (
+          /^you might also like$/i.test(line) ||
+          /^\d*\s*contributors?.*$/i.test(line)
+        ) {
+          flush();
+          continue;
+        }
+
+        line = line.replace(/\d*\s*embed$/i, "").trim();
+        if (!line) {
+          flush();
+          continue;
+        }
+
+        current.push(line);
+      }
+      flush();
+
+      const validStanzas = stanzas.filter((s) => s.length >= 2);
+      const pool = validStanzas.length > 0
+        ? validStanzas[Math.floor(Math.random() * validStanzas.length)]
+        : stanzas.flat();
+
+      if (pool.length === 0) return null;
+
+      const desiredCount = Math.random() < 0.5 ? 3 : 4;
+      const lineCount = Math.min(pool.length, desiredCount);
+      const maxStart = Math.max(0, pool.length - lineCount);
+      const start = Math.floor(Math.random() * (maxStart + 1));
+
+      return pool.slice(start, start + lineCount).join("\n");
+    }
+
+    async function loadDatasetMeta() {
+      if (datasetMeta) return datasetMeta;
+
+      const splitsRes = await fetch(
+        `${HF_BASE}/splits?dataset=${encodeURIComponent(DATASET)}`
+      );
+      if (splitsRes.status === 429) {
+        const err = new Error("Too many requests. Try again in a moment.");
+        err.status = 429;
+        throw err;
+      }
+      if (!splitsRes.ok) {
+        throw new Error(`Could not reach dataset (${splitsRes.status}).`);
+      }
+
+      const splitsData = await splitsRes.json();
+      const first = splitsData.splits?.[0];
+      if (!first) {
+        throw new Error("Dataset split not found.");
+      }
+
+      let totalRows = 0;
+
+      const sizeRes = await fetch(
+        `${HF_BASE}/size?dataset=${encodeURIComponent(DATASET)}`
+      );
+      if (sizeRes.status === 429) {
+        const err = new Error("Too many requests. Try again in a moment.");
+        err.status = 429;
+        throw err;
+      }
+      if (sizeRes.ok) {
+        const sizeData = await sizeRes.json();
+        const splitInfo = sizeData.size?.splits?.find(
+          (s) => s.config === first.config && s.split === first.split
+        );
+        totalRows = splitInfo?.num_rows ?? sizeData.size?.dataset?.num_rows ?? 0;
+      }
+
+      // Fallback to num_rows_total via /rows if /size does not provide it
+      if (!totalRows) {
+        const probeRes = await fetch(
+          `${HF_BASE}/rows?dataset=${encodeURIComponent(DATASET)}` +
+          `&config=${encodeURIComponent(first.config)}` +
+          `&split=${encodeURIComponent(first.split)}` +
+          `&offset=0&length=1`
+        );
+        if (probeRes.status === 429) {
+          const err = new Error("Too many requests. Try again in a moment.");
+          err.status = 429;
+          throw err;
+        }
+        if (!probeRes.ok) {
+          throw new Error(`Could not read dataset size (${probeRes.status}).`);
+        }
+        const probeData = await probeRes.json();
+        totalRows = probeData.num_rows_total ?? 0;
+      }
+
+      if (!totalRows) {
+        throw new Error("No rows available in this dataset.");
+      }
+
+      datasetMeta = {
+        config: first.config,
+        split: first.split,
+        totalRows,
+      };
+      return datasetMeta;
+    }
+
+    async function fetchRandomLyric() {
+      const { config, split, totalRows } = await loadDatasetMeta();
+
+      for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+        const offset = Math.floor(Math.random() * totalRows);
+        const url =
+          `${HF_BASE}/rows?dataset=${encodeURIComponent(DATASET)}` +
+          `&config=${encodeURIComponent(config)}` +
+          `&split=${encodeURIComponent(split)}` +
+          `&offset=${offset}&length=1`;
+
+        const res = await fetch(url);
+        if (res.status === 429) {
+          const err = new Error("Too many requests. Try again in a moment.");
+          err.status = 429;
+          throw err;
+        }
+        if (!res.ok) continue;
+
+        const data = await res.json();
+        const row = data.rows?.[0]?.row;
+        if (!row) continue;
+
+        const rawLyrics = findField(row, ["lyric", "text"]);
+        const snippet = pickRandomSnippet(rawLyrics);
+        if (!snippet) continue;
+
+        const title = cleanTextValue(
+          findField(row, ["title", "song", "track", "name"]),
+          "Unknown Title"
+        );
+        const artist = cleanTextValue(
+          findField(row, ["artist", "performer", "author"]),
+          "Unknown Artist"
+        );
+
+        return { snippet, title, artist };
+      }
+
+      throw new Error("Could not find a clean lyric snippet. Try again.");
+    }
+
+    function setLoadingState() {
+      lyricCard.setAttribute("aria-busy", "true");
+      loaderBar.classList.remove("is-hidden");
+      errorNote.classList.add("is-hidden");
+      lyricWrap.classList.add("is-hidden");
+      lyricWrap.classList.remove("is-animating");
+      generateBtn.disabled = true;
+      copyBtn.disabled = true;
+    }
+
+    function showLyric({ snippet, title, artist }) {
+      lyricText.textContent = snippet;
+      songTitle.textContent = title;
+      artistName.textContent = artist;
+      currentCopyText = `"${snippet}"\n— ${title}, ${artist}`;
+
+      loaderBar.classList.add("is-hidden");
+      errorNote.classList.add("is-hidden");
+      lyricWrap.classList.remove("is-hidden");
+
+      // Re-trigger subtle reveal animation
+      void lyricWrap.offsetWidth;
+      lyricWrap.classList.add("is-animating");
+
+      lyricCard.setAttribute("aria-busy", "false");
+      generateBtn.disabled = false;
+      copyBtn.disabled = false;
+    }
+
+    function showError(message) {
+      errorNote.textContent = message;
+      loaderBar.classList.add("is-hidden");
+      lyricWrap.classList.add("is-hidden");
+      errorNote.classList.remove("is-hidden");
+      lyricCard.setAttribute("aria-busy", "false");
+      generateBtn.disabled = false;
+      copyBtn.disabled = true;
+      currentCopyText = "";
+    }
+
+    async function handleGenerate() {
+      setLoadingState();
+      try {
+        const result = await fetchRandomLyric();
+        showLyric(result);
+      } catch (err) {
+        showError(err?.message || "Something went wrong. Try again.");
+      }
+    }
+
+    async function handleCopy() {
+      if (!currentCopyText) return;
+
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(currentCopyText);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = currentCopyText;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+      }
+
+      if (copied) {
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("is-copied");
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("is-copied");
+        }, 1600);
+      }
+    }
+
+    generateBtn.addEventListener("click", handleGenerate);
+    copyBtn.addEventListener("click", handleCopy);
+
+    handleGenerate();
+  </script>
+</body>
+</html>
